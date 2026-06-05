@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stride Sisters — Sondage</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #E8614A;
+    --coral-light: #FF8570;
+    --dark: #1A1A1A;
+    --warm: #F5F0EA;
+    --mid: #6B6560;
+    --accent: #2D5A4E;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--warm);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--dark);
+    padding: 60px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: var(--coral);
+    border-radius: 50%;
+    opacity: 0.12;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -40px;
+    width: 200px; height: 200px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: var(--coral);
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span {
+    font-style: italic;
+    color: var(--coral-light);
+  }
+
+  .hero p {
+    color: #aaa;
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .progress-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    height: 4px;
+    width: 200px;
+    margin: 32px auto 0;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--coral);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    color: #777;
+    font-size: 12px;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* FORM CONTAINER */
+  .form-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 40px 0 20px;
+  }
+
+  .section-label .dot {
+    width: 8px; height: 8px;
+    background: var(--coral);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-label span {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #ddd;
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transition: box-shadow 0.2s;
+  }
+
+  .q-card:focus-within {
+    box-shadow: 0 4px 24px rgba(232,97,74,0.12);
+  }
+
+  .q-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    color: var(--mid);
+    margin-bottom: 18px;
+  }
+
+  .q-required {
+    color: var(--coral);
+    margin-left: 3px;
+  }
+
+  /* RADIO / CHECKBOX OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1.5px solid #eee;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .option:hover {
+    border-color: var(--coral-light);
+    background: #fff8f7;
+  }
+
+  .option.selected {
+    border-color: var(--coral);
+    background: #fff3f0;
+  }
+
+  .option input[type="radio"],
+  .option input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--coral);
+    flex-shrink: 0;
+  }
+
+  .option-text { font-size: 14px; color: var(--dark); font-weight: 400; }
+
+  /* TEXT INPUT */
+  textarea, input[type="email"], input[type="text"] {
+    width: 100%;
+    border: 1.5px solid #eee;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    background: #fafafa;
+    resize: vertical;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  textarea:focus, input[type="email"]:focus, input[type="text"]:focus {
+    border-color: var(--coral);
+    background: white;
+  }
+
+  textarea { min-height: 90px; }
+
+  /* NAVIGATION */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    gap: 12px;
+  }
+
+  .btn-prev {
+    background: none;
+    border: 1.5px solid #ddd;
+    color: var(--mid);
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-prev:hover { border-color: var(--dark); color: var(--dark); }
+
+  .btn-next {
+    background: var(--coral);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+    max-width: 260px;
+  }
+
+  .btn-next:hover { background: #d4543e; transform: translateY(-1px); }
+
+  /* THANK YOU */
+  .thankyou {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .thankyou .icon {
+    font-size: 60px;
+    margin-bottom: 24px;
+  }
+
+  .thankyou h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 16px;
+    color: var(--dark);
+  }
+
+  .thankyou p {
+    color: var(--mid);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto 32px;
+  }
+
+  .share-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .share-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* STEP INDICATOR */
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 20px;
+  }
+
+  .step-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s;
+  }
+
+  .step-dot.active { background: var(--coral); width: 20px; border-radius: 3px; }
+
+  /* ANIMATIONS */
+  .section-page { display: none; animation: fadeIn 0.3s ease; }
+  .section-page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">🏃‍♀️ Stride Sisters</div>
+  <h1>Bouger ensemble,<br><span>en sécurité</span></h1>
+  <p>2 minutes pour nous aider à créer l'app qui connecte les femmes autour du mouvement. Anonyme et gratuit.</p>
+  <div class="steps" id="steps">
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Section 1 sur 5</div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- SECTION 1 : PROFIL -->
+  <div class="section-page active" id="section-1">
+    <div class="section-label"><div class="dot"></div><span>Ton profil</span></div>
+
+    <div class="q-card">
+      <div class="q-label">Quel âge as-tu ?<span class="q-required">*</span></div>
+      <div class="options" data-name="age" data-type="radio">
+        <label class="option"><input type="radio" name="age" value="<18"> <span class="option-text">Moins de 18 ans</span></label>
+        <label class="option"><input type="radio" name="age" value="18-25"> <span class="option-text">18 – 25 ans</span></label>
+        <label class="option"><input type="radio" name="age" value="26-35"> <span class="option-text">26 – 35 ans</span></label>
+        <label class="option"><input type="radio" name="age" value="36-45"> <span class="option-text">36 – 45 ans</span></label>
+        <label class="option"><input type="radio" name="age" value="46-55"> <span class="option-text">46 – 55 ans</span></label>
+        <label class="option"><input type="radio" name="age" value="55+"> <span class="option-text">55 ans et plus</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Tu pratiques :<span class="q-required">*</span></div>
+      <div class="options" data-name="pratique" data-type="radio">
+        <label class="option"><input type="radio" name="pratique" value="course"> <span class="option-text">La course à pied</span></label>
+        <label class="option"><input type="radio" name="pratique" value="marche"> <span class="option-text">La marche / randonnée</span></label>
+        <label class="option"><input type="radio" name="pratique" value="les deux"> <span class="option-text">Les deux</span></label>
+        <label class="option"><input type="radio" name="pratique" value="ni l'un ni l'autre"> <span class="option-text">Ni l'une ni l'autre (mais j'aimerais)</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Tu vis plutôt :<span class="q-required">*</span></div>
+      <div class="options" data-name="lieu" data-type="radio">
+        <label class="option"><input type="radio" name="lieu" value="ville"> <span class="option-text">En ville</span></label>
+        <label class="option"><input type="radio" name="lieu" value="banlieue"> <span class="option-text">En banlieue / périphérie</span></label>
+        <label class="option"><input type="radio" name="lieu" value="rural"> <span class="option-text">En zone rurale</span></label>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <div></div>
+      <button class="btn-next" onclick="nextSection(1)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2 : LE PROBLÈME -->
+  <div class="section-page" id="section-2">
+    <div class="section-label"><div class="dot"></div><span>Le problème</span></div>
+
+    <div class="q-card">
+      <div class="q-label">Est-ce qu'il t'arrive de renoncer à une sortie à cause d'un sentiment d'insécurité ?<span class="q-required">*</span></div>
+      <div class="options" data-name="renonce" data-type="radio">
+        <label class="option"><input type="radio" name="renonce" value="souvent"> <span class="option-text">Oui, souvent</span></label>
+        <label class="option"><input type="radio" name="renonce" value="parfois"> <span class="option-text">Oui, parfois</span></label>
+        <label class="option"><input type="radio" name="renonce" value="rarement"> <span class="option-text">Rarement</span></label>
+        <label class="option"><input type="radio" name="renonce" value="jamais"> <span class="option-text">Non, jamais</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Quand tu sors seule, qu'est-ce qui te pèse ?</div>
+      <div class="q-sub">Plusieurs réponses possibles</div>
+      <div class="options" data-name="peurs" data-type="checkbox">
+        <label class="option"><input type="checkbox" name="peurs" value="harcelement"> <span class="option-text">La peur du harcèlement</span></label>
+        <label class="option"><input type="checkbox" name="peurs" value="accident"> <span class="option-text">La peur d'un accident sans personne à prévenir</span></label>
+        <label class="option"><input type="checkbox" name="peurs" value="isolement"> <span class="option-text">L'isolement sur les sentiers / parcs</span></label>
+        <label class="option"><input type="checkbox" name="peurs" value="regard"> <span class="option-text">Le regard des autres</span></label>
+        <label class="option"><input type="checkbox" name="peurs" value="nuit"> <span class="option-text">La peur la nuit ou tôt le matin</span></label>
+        <label class="option"><input type="checkbox" name="peurs" value="rien"> <span class="option-text">Rien, je me sens à l'aise</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">As-tu déjà modifié ton itinéraire ou tes horaires à cause de ce sentiment ?<span class="q-required">*</span></div>
+      <div class="options" data-name="modifie" data-type="radio">
+        <label class="option"><input type="radio" name="modifie" value="regulierement"> <span class="option-text">Oui, régulièrement</span></label>
+        <label class="option"><input type="radio" name="modifie" value="une fois"> <span class="option-text">Oui, une fois ou deux</span></label>
+        <label class="option"><input type="radio" name="modifie" value="non"> <span class="option-text">Non, jamais</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Si tu devais décrire en une phrase ce qui t'empêche de sortir seule, ce serait quoi ?</div>
+      <textarea name="frein_libre" placeholder="Décris librement..."></textarea>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-prev" onclick="prevSection(2)">← Retour</button>
+      <button class="btn-next" onclick="nextSection(2)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3 : HABITUDES -->
+  <div class="section-page" id="section-3">
+    <div class="section-label"><div class="dot"></div><span>Tes habitudes</span></div>
+
+    <div class="q-card">
+      <div class="q-label">Comment trouves-tu actuellement des partenaires de sortie ?<span class="q-required">*</span></div>
+      <div class="options" data-name="partenaires" data-type="radio">
+        <label class="option"><input type="radio" name="partenaires" value="amies"> <span class="option-text">J'ai des amies avec qui je sors</span></label>
+        <label class="option"><input type="radio" name="partenaires" value="club"> <span class="option-text">Via un club ou association sportive</span></label>
+        <label class="option"><input type="radio" name="partenaires" value="appli"> <span class="option-text">Sur des applis (Strava, Meetup…)</span></label>
+        <label class="option"><input type="radio" name="partenaires" value="seule"> <span class="option-text">Je ne trouve pas, je sors seule</span></label>
+        <label class="option"><input type="radio" name="partenaires" value="ne sort pas"> <span class="option-text">Je ne sors pas du tout</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Es-tu satisfaite de ta solution actuelle ?<span class="q-required">*</span></div>
+      <div class="options" data-name="satisfaction" data-type="radio">
+        <label class="option"><input type="radio" name="satisfaction" value="oui"> <span class="option-text">Oui, ça marche bien</span></label>
+        <label class="option"><input type="radio" name="satisfaction" value="bof"> <span class="option-text">Bof, c'est compliqué</span></label>
+        <label class="option"><input type="radio" name="satisfaction" value="non"> <span class="option-text">Non, c'est vraiment un problème</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Qu'est-ce qui te manque le plus pour bouger plus souvent ?</div>
+      <div class="q-sub">Plusieurs réponses possibles</div>
+      <div class="options" data-name="manque" data-type="checkbox">
+        <label class="option"><input type="checkbox" name="manque" value="partenaire"> <span class="option-text">Une partenaire de confiance près de chez moi</span></label>
+        <label class="option"><input type="checkbox" name="manque" value="securite"> <span class="option-text">Un sentiment de sécurité</span></label>
+        <label class="option"><input type="checkbox" name="manque" value="flexibilite"> <span class="option-text">De la flexibilité (sortir quand je veux)</span></label>
+        <label class="option"><input type="checkbox" name="manque" value="communaute"> <span class="option-text">Une communauté bienveillante</span></label>
+        <label class="option"><input type="checkbox" name="manque" value="coaching"> <span class="option-text">Un accompagnement / coaching</span></label>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-prev" onclick="prevSection(3)">← Retour</button>
+      <button class="btn-next" onclick="nextSection(3)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4 : LA SOLUTION -->
+  <div class="section-page" id="section-4">
+    <div class="section-label"><div class="dot"></div><span>La solution</span></div>
+
+    <div class="q-card">
+      <div class="q-label">Une app pour trouver en quelques secondes une partenaire de marche/course près de chez toi, avec vérification d'identité et système de confiance — tu l'utiliserais ?<span class="q-required">*</span></div>
+      <div class="options" data-name="utiliserait" data-type="radio">
+        <label class="option"><input type="radio" name="utiliserait" value="oui certain"> <span class="option-text">Oui, j'attendais exactement ça !</span></label>
+        <label class="option"><input type="radio" name="utiliserait" value="probablement"> <span class="option-text">Probablement oui</span></label>
+        <label class="option"><input type="radio" name="utiliserait" value="peut-etre"> <span class="option-text">Je ne sais pas encore</span></label>
+        <label class="option"><input type="radio" name="utiliserait" value="non"> <span class="option-text">Probablement pas</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Pour une telle app, tu serais prête à :<span class="q-required">*</span></div>
+      <div class="options" data-name="prix" data-type="radio">
+        <label class="option"><input type="radio" name="prix" value="gratuit"> <span class="option-text">L'utiliser gratuitement avec des fonctions de base</span></label>
+        <label class="option"><input type="radio" name="prix" value="2-3€"> <span class="option-text">Payer 2–3€/mois pour des fonctions avancées</span></label>
+        <label class="option"><input type="radio" name="prix" value="5-8€"> <span class="option-text">Payer 5–8€/mois pour une expérience complète</span></label>
+        <label class="option"><input type="radio" name="prix" value="rien"> <span class="option-text">Rien payer du tout</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Une fonctionnalité que tu voudrais absolument voir dans cette app ?</div>
+      <textarea name="fonctionnalite" placeholder="Ta suggestion..."></textarea>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-prev" onclick="prevSection(4)">← Retour</button>
+      <button class="btn-next" onclick="nextSection(4)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 5 : EARLY ADOPTERS -->
+  <div class="section-page" id="section-5">
+    <div class="section-label"><div class="dot"></div><span>Rester en contact</span></div>
+
+    <div class="q-card">
+      <div class="q-label">Voudrais-tu être parmi les premières à tester Stride Sisters ?<span class="q-required">*</span></div>
+      <div class="options" data-name="tester" data-type="radio">
+        <label class="option"><input type="radio" name="tester" value="oui"> <span class="option-text">Oui, tiens-moi au courant !</span></label>
+        <label class="option"><input type="radio" name="tester" value="peut-etre"> <span class="option-text">Peut-être</span></label>
+        <label class="option"><input type="radio" name="tester" value="non"> <span class="option-text">Non merci</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label">Ton email pour recevoir les nouvelles du projet</div>
+      <div class="q-sub">Facultatif — uniquement pour te tenir informée</div>
+      <input type="email" name="email" placeholder="ton@email.com">
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-prev" onclick="prevSection(5)">← Retour</button>
+      <button class="btn-next" onclick="submitForm()" style="background: var(--accent);">Envoyer mes réponses ✓</button>
+    </div>
+  </div>
+
+  <!-- MERCI -->
+  <div class="thankyou" id="thankyou">
+    <div class="icon">🏃‍♀️</div>
+    <h2>Merci pour ta réponse !</h2>
+    <p>Tu contribues à rendre le sport plus sûr et plus accessible pour toutes les femmes. On te tient au courant de l'avancée du projet.</p>
+    <button class="share-btn" onclick="shareForm()">Partager ce sondage 💌</button>
+  </div>
+
+</div>
+
+<script>
+  let currentSection = 1;
+  const totalSections = 5;
+  const formData = {};
+
+  // Style options on click
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const input = opt.querySelector('input');
+      if (input.type === 'radio') {
+        const group = opt.closest('.options');
+        group.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      }
+      if (input.type === 'checkbox') {
+        opt.classList.toggle('selected');
+      } else {
+        opt.classList.add('selected');
+      }
+    });
+  });
+
+  function updateProgress(section) {
+    const pct = ((section - 1) / totalSections) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `Section ${section} sur ${totalSections}`;
+    document.querySelectorAll('.step-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === section - 1);
+    });
+  }
+
+  function nextSection(from) {
+    document.getElementById('section-' + from).classList.remove('active');
+    currentSection = from + 1;
+    if (currentSection <= totalSections) {
+      document.getElementById('section-' + currentSection).classList.add('active');
+      updateProgress(currentSection);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function prevSection(from) {
+    document.getElementById('section-' + from).classList.remove('active');
+    currentSection = from - 1;
+    document.getElementById('section-' + currentSection).classList.add('active');
+    updateProgress(currentSection);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function submitForm() {
+    // Collect all answers
+    document.querySelectorAll('input[type="radio"]:checked').forEach(i => {
+      formData[i.name] = i.value;
+    });
+    document.querySelectorAll('input[type="checkbox"]:checked').forEach(i => {
+      if (!formData[i.name]) formData[i.name] = [];
+      formData[i.name].push(i.value);
+    });
+    document.querySelectorAll('textarea, input[type="email"]').forEach(i => {
+      if (i.value) formData[i.name] = i.value;
+    });
+
+    console.log('Réponses Stride Sisters:', formData);
+
+    // Show thank you
+    document.getElementById('section-5').classList.remove('active');
+    document.getElementById('thankyou').style.display = 'block';
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressLabel').textContent = 'Terminé !';
+    document.querySelectorAll('.step-dot').forEach(d => d.style.background = 'var(--coral)');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function shareForm() {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Stride Sisters — Sondage',
+        text: 'Aide-nous à créer une app pour que les femmes puissent bouger en sécurité !',
+        url: window.location.href
+      });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Lien copié ! Partage-le avec tes amies 💪');
+    }
+  }
+</script>
+</body>
+</html>

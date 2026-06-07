@@ -619,7 +619,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function submitForm() {
+  async function submitForm() {
     // Collect all answers
     document.querySelectorAll('input[type="radio"]:checked').forEach(i => {
       formData[i.name] = i.value;
@@ -632,7 +632,17 @@
       if (i.value) formData[i.name] = i.value;
     });
 
-    console.log('Réponses Stride Sisters:', formData);
+    // Envoyer à Formspree
+    try {
+      const response = await fetch('https://formspree.io/f/xjgdyepr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      if (!response.ok) throw new Error('Erreur envoi');
+    } catch (e) {
+      console.error('Erreur Formspree:', e);
+    }
 
     // Show thank you
     document.getElementById('section-5').classList.remove('active');
@@ -644,16 +654,24 @@
   }
 
   function shareForm() {
+    const url = 'https://martinadm15-sys.github.io/stride-sisters-/';
+    const text = 'Aide-nous à créer une app pour que les femmes puissent bouger en sécurité ! 🏃‍♀️';
     if (navigator.share) {
-      navigator.share({
-        title: 'Stride Sisters — Sondage',
-        text: 'Aide-nous à créer une app pour que les femmes puissent bouger en sécurité !',
-        url: window.location.href
-      });
+      navigator.share({ title: 'Stride Sisters — Sondage', text: text, url: url })
+        .catch(() => fallbackCopy(url));
     } else {
-      navigator.clipboard.writeText(window.location.href);
-      alert('Lien copié ! Partage-le avec tes amies 💪');
+      fallbackCopy(url);
     }
+  }
+
+  function fallbackCopy(url) {
+    const el = document.createElement('textarea');
+    el.value = url;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    alert('✅ Lien copié ! Partage-le avec tes amies 💪\n\n' + url);
   }
 </script>
 </body>
